@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mateoe123.github.io/dungeon-room-painter/sitemap.xml
