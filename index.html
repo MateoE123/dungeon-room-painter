@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeon Room Painter — Free 16x16 Pixel Dungeon Tileset Tool</title>
+<meta name="description" content="Paint a dungeon room in your browser with free 16x16 pixel-art tiles: seamless floors, autotile walls, door, stairs, carpet and torch. Export PNG. No sign-up.">
+<link rel="canonical" href="https://mateoe123.github.io/dungeon-room-painter/">
+<meta property="og:title" content="Dungeon Room Painter — Free 16x16 Pixel Dungeon Tiles">
+<meta property="og:description" content="Paint a dungeon room with free pixel tiles and export PNG. No sign-up.">
+<meta property="og:image" content="https://mateoe123.github.io/dungeon-room-painter/social-preview.png">
+<meta property="og:url" content="https://mateoe123.github.io/dungeon-room-painter/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#10121c;color:#e2e8f0}
+header,main,footer{max-width:1100px;margin:0 auto;padding:20px}
+h1{margin:0 0 6px;font-size:clamp(28px,5vw,44px)}h1 span{color:#facc15}
+.sub{color:#a8b3c7;max-width:760px;line-height:1.5}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:16px}@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.panel{background:#171b2b;border:1px solid #2a3150;border-radius:14px;padding:14px}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{width:100%;aspect-ratio:1;image-rendering:pixelated;background:#0b0e18;border:2px solid #2a3150;border-radius:8px;cursor:pointer;padding:4px}
+.tile img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.tile.sel{border-color:#facc15}.tile span{display:block;font-size:9px;color:#a8b3c7;text-align:center;margin-top:2px}
+button,select{background:#232947;color:#fff;border:1px solid #3b4470;border-radius:9px;padding:9px 12px;cursor:pointer;font-weight:600}
+button:hover{border-color:#facc15}.primary{background:#facc15;color:#171717;border-color:#facc15}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+canvas#room{width:100%;image-rendering:pixelated;background:#070912;border:1px solid #2a3150;border-radius:12px;touch-action:none;cursor:crosshair}
+.funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.card{background:#171b2b;border:1px solid #2a3150;border-radius:14px;padding:16px}.card a{color:#facc15;font-weight:700}
+.small{color:#94a3b8;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<h1>Dungeon <span>Room Painter</span></h1>
+<p class="sub">Paint a dungeon room in your browser with free 16×16 pixel-art tiles — seamless floors, autotile walls, a door, stairs, carpet and torch. Export a PNG when it looks right. No sign-up, nothing uploaded.</p>
+</header>
+<main>
+<div class="layout">
+<section class="panel" aria-label="Tile palette">
+<h2>Tiles</h2>
+<div class="palette" id="palette"></div>
+<p class="small">Wall brush auto-picks the right autotile rim from neighbours. Torch paints over the floor beneath it.</p>
+</section>
+<section class="panel" aria-label="Room canvas">
+<div class="controls">
+<button id="sample">Load sample room</button>
+<button id="fill">Fill floor</button>
+<button id="clear">Clear</button>
+<button id="undo">Undo</button>
+<label class="small">Export
+<select id="scale"><option value="1">1× (320×224)</option><option value="2" selected>2× (640×448)</option><option value="4">4× (1280×896)</option></select></label>
+<button id="export" class="primary">Export PNG</button>
+</div>
+<canvas id="room" width="640" height="448" aria-label="Dungeon room painting canvas"></canvas>
+<p class="small">Click or drag to paint. Right-click erases. Grid is 20×14 tiles at 16×16.</p>
+</section>
+</div>
+
+<section class="funnel" aria-label="Get the tiles">
+<div class="card"><h3>Free tiles used here</h3><p class="small">24 tiles, one full room, commercial use included. Short but good — enough to build a real room.</p><a href="https://mateoe12.itch.io/free-dungeon-tileset-lite">Download Free Dungeon Tileset Lite →</a></div>
+<div class="card"><h3>Want the other 48 tiles?</h3><p class="small">72 tiles: lava, water, bridges, pillars, secret walls, decor and more. Godot + Tiled ready.</p><a href="https://mateoe12.itch.io/dungeon-tileset-vol-1">Dungeon Tileset Vol. 1 →</a></div>
+<div class="card"><h3>End-of-year sale</h3><p class="small">75% off pixel packs Dec 17–Jan 5 — packs $2, Dungeon $1.75, tileset $1.99.</p><a href="https://itch.io/s/237416/end-of-year-sale-75-off-pixel-art-packs">See the sale →</a></div>
+<div class="card"><h3>Custom pixel props</h3><p class="small">Need props made for your game? Custom 128×128 pixel art, QA-checked.</p><a href="https://www.fiverr.com/mateoe1/create-5-custom-pixel-art-props-for-your-game">Custom props on Fiverr →</a></div>
+</section>
+</main>
+<footer><p class="small">Tiles: original procedural pixel art, no generative AI. Free lite licence: commercial/non-commercial game use, modify freely, do not resell/redistribute the pack itself as assets. Not CC0.</p></footer>
+
+<script>
+const W=20,H=14,T=16;
+const TILES=[
+ ["floor-a","tiles/00-floor-stone-a.png","Stone A"],["floor-b","tiles/01-floor-stone-b.png","Stone B"],
+ ["cracked","tiles/02-floor-cracked.png","Cracked"],["moss","tiles/03-floor-moss.png","Moss"],
+ ["wall","tiles/19-wall-autotile-15.png","Wall ✦"],["door","tiles/20-door-closed.png","Door"],
+ ["stairs","tiles/21-stairs-down.png","Stairs"],["carpet","tiles/22-carpet-center.png","Carpet"],
+ ["torch","tiles/23-decor-torch.png","Torch"],["erase",null,"Erase"]];
+const wallSrc=i=>`tiles/${String(4+i).padStart(2,"0")}-wall-autotile-${String(i).padStart(2,"0")}.png`;
+const imgs={};let loaded=0;
+function load(key,src){if(!src)return;const im=new Image();im.onload=()=>{loaded++;draw()};im.src=src;imgs[key]=im}
+TILES.forEach(([k,s])=>load(k,s));for(let i=0;i<16;i++)load("wall"+i,wallSrc(i));
+let grid=Array.from({length:H},()=>Array(W).fill(null));
+let overlay=Array.from({length:H},()=>Array(W).fill(null));
+let sel="floor-a",history=[];
+const cv=document.getElementById("room"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
+const pal=document.getElementById("palette");
+TILES.forEach(([k,s,label])=>{
+ const b=document.createElement("button");b.className="tile"+(k===sel?" sel":"");b.title=label;
+ b.innerHTML=(s?`<img alt="${label}" src="${s}">`:"🧹")+`<span>${label}</span>`;
+ b.onclick=()=>{sel=k;document.querySelectorAll(".tile").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")};
+ pal.appendChild(b);
+});
+function isWall(x,y){return x>=0&&y>=0&&x<W&&y<H&&grid[y][x]==="wall"}
+function wallMask(x,y){return (isWall(x,y-1)?1:0)|(isWall(x+1,y)?2:0)|(isWall(x,y+1)?4:0)|(isWall(x-1,y)?8:0)}
+function drawTo(c,scale,gridLines){
+ c.imageSmoothingEnabled=false;c.fillStyle="#070912";c.fillRect(0,0,W*T*scale,H*T*scale);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const v=grid[y][x];if(!v)continue;
+  const im=v==="wall"?imgs["wall"+wallMask(x,y)]:imgs[v];
+  if(im&&im.complete)c.drawImage(im,x*T*scale,y*T*scale,T*scale,T*scale);
+  const o=overlay[y][x];if(o&&imgs[o]&&imgs[o].complete)c.drawImage(imgs[o],x*T*scale,y*T*scale,T*scale,T*scale);
+ }
+ if(gridLines){c.strokeStyle="rgba(255,255,255,.08)";for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*T*scale,0);c.lineTo(x*T*scale,H*T*scale);c.stroke()}for(let y=0;y<=H;y++){c.beginPath();c.moveTo(0,y*T*scale);c.lineTo(W*T*scale,y*T*scale);c.stroke()}}
+}
+function draw(){drawTo(ctx,2,true)}
+function snapshot(){history.push(JSON.stringify([grid,overlay]));if(history.length>60)history.shift()}
+function paint(x,y,erase){
+ if(x<0||y<0||x>=W||y>=H)return;
+ if(erase||sel==="erase"){overlay[y][x]=null;grid[y][x]=null}
+ else if(sel==="torch"){if(!grid[y][x])grid[y][x]="floor-a";overlay[y][x]="torch"}
+ else{grid[y][x]=sel;if(sel==="wall")overlay[y][x]=null}
+ draw();
+}
+let down=false;
+function pos(e){const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)]}
+cv.addEventListener("pointerdown",e=>{snapshot();down=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);paint(x,y,e.button===2)});
+cv.addEventListener("pointermove",e=>{if(!down)return;const[x,y]=pos(e);paint(x,y,e.buttons===2)});
+cv.addEventListener("pointerup",()=>down=false);
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+document.getElementById("clear").onclick=()=>{snapshot();grid=grid.map(r=>r.map(()=>null));overlay=overlay.map(r=>r.map(()=>null));draw()};
+document.getElementById("fill").onclick=()=>{snapshot();for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!grid[y][x])grid[y][x]=(x+y)%5?"floor-a":"floor-b";draw()};
+document.getElementById("undo").onclick=()=>{const s=history.pop();if(s){[grid,overlay]=JSON.parse(s);draw()}};
+document.getElementById("sample").onclick=()=>{
+ snapshot();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){grid[y][x]=(x===0||y===0||x===W-1||y===H-1)?"wall":((x+y)%7?"floor-a":"floor-b");overlay[y][x]=null}
+ for(let x=7;x<13;x++)for(let y=5;y<9;y++)grid[y][x]="carpet";
+ grid[0][10]="door";grid[11][17]="stairs";grid[2][3]="moss";grid[11][3]="cracked";
+ overlay[1][2]="torch";overlay[1][17]="torch";overlay[12][2]="torch";overlay[12][17]="torch";
+ draw();
+};
+document.getElementById("export").onclick=()=>{
+ const scale=+document.getElementById("scale").value;
+ const out=document.createElement("canvas");out.width=W*T*scale;out.height=H*T*scale;
+ drawTo(out.getContext("2d"),scale,false);
+ const a=document.createElement("a");a.download="dungeon-room.png";a.href=out.toDataURL("image/png");a.click();
+};
+document.getElementById("sample").click();history=[];
+</script>
+</body>
+</html>
